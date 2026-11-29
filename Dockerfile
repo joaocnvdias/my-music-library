@@ -4,4 +4,5 @@ WORKDIR /app
 COPY pyproject.toml uv.lock ./
 COPY src ./src
 RUN uv sync --locked --no-dev --no-editable
-CMD ["uv", "run", "uvicorn", "--factory", "my_music_library.app:create_app", "--host", "0.0.0.0", "--port", "8000"]
+EXPOSE 8000
+CMD [".venv/bin/uvicorn", "--factory", "my_music_library.app:create_app", "--host", "0.0.0.0", "--port", "8000"]
