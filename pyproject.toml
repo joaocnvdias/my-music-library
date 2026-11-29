@@ -2,7 +2,6 @@
 name = "my-music-library"
 version = "0.1.0"
 description = "My Music Library"
-readme = "README.md"
 authors = [
     { name = "Dias", email = "joaocnvdias@gmail.com" }
 ]
