@@ -1,0 +1,148 @@
+[project]
+name = "my-music-library"
+version = "0.1.0"
+description = "My Music Library"
+readme = "README.md"
+authors = [
+    { name = "Dias", email = "joaocnvdias@gmail.com" }
+]
+requires-python = ">=3.14"
+
+dependencies = [
+    "alembic>=1.20.0",
+    "attrs>=26.1.0",
+    "fastapi>=0.141.1",
+    "jinja2>=3.1.6",
+    "pydantic>=2.13.5",
+    "pydantic-settings>=2.16.0",
+    "sqlalchemy>=2.1.1",
+    "uvicorn>=0.54.0",
+]
+
+[dependency-groups]
+dev = [
+    "coverage>=7.16.2",
+    "freezegun>=1.5.5",
+    "httpx2>=2.16.2",
+    "pre-commit>=4.7.0",
+    "pytest>=9.1.1",
+    "pytest-asyncio>=1.4.0",
+    "ruff>=0.16.9",
+    "testcontainers>=4.15.0",
+    "tox>=4.67.1",
+    "tox-uv-bare>=1.37.0",
+    "ty>=0.0.84",
+]
+
+[project.scripts]
+my-music-library = "my_music_library:main"
+
+[build-system]
+requires = ["uv_build>=0.12.19,<0.13.0"]
+build-backend = "uv_build"
+
+
+# ----- Ruff -----
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = [
+    "E",  # pycodestyle errors
+    "W",  # pycodestyle warnings
+    "F",  # pyflakes
+    "I",  # isort (import sorting)
+    "B",  # bugbear
+    "UP",  # pyupgrade
+    "C4",  # unnecessary comprehensions
+    "ANN",  # type annotations
+    "D",  # docstring style
+    "RUF",  # ruff-specific
+    "N",  # bandit        <- likely "S", check this line
+    "PLR2004"  # magic value comparison
+]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["ANN", "D", "PLR2004", "S101"]  # test do not need docstring
+"alembic/*" = ["D"]  # generated migration template, not documented
+
+# ----- ty -----
+
+[tool.ty.environment]
+python-version = "3.14"
+
+[tool.ty.src]
+include = ["src"]
+
+[tool.ty.rules]
+redundant-cast = "error"
+unused-ignore-comment = "error"
+dynamic-function-decorator-return = "error"
+missing-type-argument = "error"
+unsound-return-statement = "error"
+redundant-condition-strict = "warn"
+possibly-unresolved-reference = "warn"
+
+# ----- Pytest -----
+
+[tool.pytest]
+asyncio_mode = "auto"
+
+# ----- Coverage -----
+
+[tool.coverage.run]
+branch = true
+parallel = true
+relative_files = true
+source = ["my_music_library"]
+
+# ----- tox -----
+
+[tool.tox]
+requires = ["tox>=4.22"]
+env_list = ["lint", "type", "py", "coverage-report-html"]
+
+[tool.tox.env_run_base]  # all py envs
+description = "Run the test suite"
+deps = [
+    "pytest",
+    "pytest-asyncio",
+]
+commands = [
+    "coverage",
+    "run",
+    "-m",
+    "pytest",
+    "--junitxml=test-reports/test.xml",
+    { replace = "posargs", extend = true },
+]
+
+[tool.tox.env.coverage-report-html]
+description = "Combine test coverage and generate an HTML report"
+skip_install = true
+deps = ["coverage"]
+commands = [
+    ["coverage", "combine"],
+    ["coverage", "html"],
+]
+
+[tool.tox.env.lint]
+description = "Lint and format-check with ruff"
+allowlist_externals = ["ruff"]
+commands = [
+    ["ruff", "check", "."],
+    ["ruff", "format", "--check", "."],
+]
+
+[tool.tox.env.type]
+description = "Static type-check with ty"
+allowlist_externals = ["ty"]
+commands = [["ty", "check"]]
