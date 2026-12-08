@@ -6,9 +6,16 @@ dist/
 wheels/
 *.egg-info
 
+# Secrets
+*.env
+*.secret
+
 # Virtual environments
 .venv
 .python-version
+
+# IDE
+.vscode
 
 # Agents
 AGENTS.md
